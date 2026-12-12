@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل دخول المدير | مطعم الريان</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="login-body">
+    <div class="login-card">
+        <div class="login-header">
+            <i class="fa-solid fa-lock lock-logo"></i>
+            <h2>لوحة الإشراف والمبيعات</h2>
+            <p>سجل الدخول لإدارة ومراقبة كابينة الكاشير الحية</p>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('login') }}" method="POST">
+            <div class="form-group">
+                <label><i class="fa-regular fa-user"></i> اسم المستخدم:</label>
+                <input type="text" name="username" required placeholder="أدخل اسم الإدارة...">
+            </div>
+            <div class="form-group">
+                <label><i class="fa-solid fa-key"></i> كلمة المرور:</label>
+                <input type="password" name="password" required placeholder="أدخل كلمة المرور...">
+            </div>
+            <button type="submit" class="save-btn">دخول آمن للوحة</button>
+        </form>
+        <div class="login-footer">
+            <a href="{{ url_for('index') }}"><i class="fa-solid fa-arrow-right"></i> الرجوع لواجهة الزبائن</a>
+        </div>
+    </div>
+</body>
+</html>

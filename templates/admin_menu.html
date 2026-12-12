@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة القائمة والمجموعات | مطعم الريان</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <div class="admin-wrapper">
+        <aside class="admin-sidebar">
+            <div class="admin-brand">
+                <i class="fa-solid fa-circle-user admin-logo-icon"></i>
+                <div class="brand-text">
+                    <h2>لوحة التحكم</h2>
+                    <span class="status-live"><span class="pulse-dot"></span> مباشر ومزامن</span>
+                </div>
+            </div>
+            <nav class="admin-nav">
+                <a href="{{ url_for('admin_orders') }}" class="admin-nav-link">
+                    <i class="fa-solid fa-list-check"></i> الطلبات الحية
+                </a>
+                <a href="{{ url_for('admin_menu') }}" class="admin-nav-link active">
+                    <i class="fa-solid fa-utensils"></i> قائمة الطعام والمجموعات
+                </a>
+                <a href="{{ url_for('admin_sales') }}" class="admin-nav-link">
+                    <i class="fa-solid fa-chart-line"></i> المبيعات والجرد اليومي
+                </a>
+                <div class="sidebar-divider"></div>
+                <a href="{{ url_for('logout') }}" class="admin-nav-link return-btn" style="border-color: #dc3545;">
+                    <i class="fa-solid fa-right-from-bracket" style="color: #dc3545;"></i> تسجيل الخروج
+                </a>
+                <a href="{{ url_for('index') }}" class="admin-nav-link return-btn">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i> عرض موقع الزبائن
+                </a>
+            </nav>
+        </aside>
+
+        <main class="admin-content-area">
+            <header class="admin-header">
+                <h1>إدارة هيكلية المطعم وقائمة الطعام</h1>
+                <p>إضافة المجموعات والوجبات، تعديل الأسعار، وإيقاف التوفر بضغطة زر واحدة.</p>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="menu-management-grid">
+                <!-- المجموعات -->
+                <section class="mgmt-card categories-block">
+                    <div class="mgmt-card-header">
+                        <h2><i class="fa-solid fa-folder-plus"></i> المجموعات الحالية</h2>
+                        <button class="add-btn-small" data-modal="addCatModal">إضافة مجموعة جديدة</button>
+                    </div>
+                    <div class="mgmt-card-body">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>اسم المجموعة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cat in categories %}
+                                    <tr>
+                                        <td><strong>{{ cat.name }}</strong></td>
+                                        <td class="table-actions">
+                                            <div class="action-buttons-container">
+                                                <button class="edit-icon-btn edit-cat-btn" data-id="{{ cat.id }}" data-name="{{ cat.name }}">
+                                                    <i class="fa-solid fa-pen"></i> تعديل
+                                                </button>
+                                                <form action="{{ url_for('delete_category', id=cat.id) }}" method="POST" onsubmit="return confirm('حذف المجموعة سيحذف وجباتها تلقائياً! متأكد؟');">
+                                                    <button type="submit" class="delete-icon-btn"><i class="fa-solid fa-trash-can"></i> حذف</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- المنتجات -->
+                <section class="mgmt-card items-block">
+                    <div class="mgmt-card-header">
+                        <h2><i class="fa-solid fa-hamburger"></i> وجبات المطعم</h2>
+                        <button class="add-btn-small" data-modal="addItemModal">إضافة منتج جديد</button>
+                    </div>
+                    <div class="mgmt-card-body">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>المنتج</th>
+                                    <th>المجموعة</th>
+                                    <th>السعر الكيلو/الوجبة</th>
+                                    <th>طريقة البيع</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in items %}
+                                    <tr>
+                                        <td>
+                                            <div class="item-title-desc">
+                                                <strong class="item-name">{{ item.name }}</strong>
+                                                <span class="item-desc-span">{{ item.description or 'لا يوجد وصف' }}</span>
+                                            </div>
+                                        </td>
+                                        <td><span class="cat-pill">{{ item.category_name or 'غير مصنف' }}</span></td>
+                                        <td><strong class="yellow-text">{{ "%.2f"|format(item.price) }} ل.س</strong></td>
+                                        <td>
+                                            {% if item.unit_type == 'sandwich' %}بالسندويش
+                                            {% elif item.unit_type == 'meal' %}بالوجبة
+                                            {% elif item.unit_type == 'count' %}بالعدد
+                                            {% else %}بالوزن (كيلو)
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if item.is_available == 1 %}
+                                                <span class="status-indicator available">متوفر</span>
+                                            {% else %}
+                                                <span class="status-indicator unavailable">غير متوفر</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="table-actions">
+                                            <div class="action-buttons-container">
+                                                <button class="edit-icon-btn edit-item-btn" 
+                                                        data-id="{{ item.id }}"
+                                                        data-name="{{ item.name }}"
+                                                        data-description="{{ item.description or '' }}"
+                                                        data-price="{{ item.price }}"
+                                                        data-category="{{ item.category_id or 0 }}"
+                                                        data-unit="{{ item.unit_type }}"
+                                                        data-available="{{ item.is_available }}">
+                                                    <i class="fa-solid fa-pen"></i> تعديل
+                                                </button>
+                                                <form action="{{ url_for('delete_item', id=item.id) }}" method="POST" onsubmit="return confirm('حذف المنتج نهائياً؟');">
+                                                    <button type="submit" class="delete-icon-btn"><i class="fa-solid fa-trash-can"></i> حذف</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="addCatModal" class="admin-modal">
+        <div class="admin-modal-content">
+            <span class="modal-close" data-close="addCatModal">&times;</span>
+            <h2>إضافة مجموعة جديدة</h2>
+            <form action="{{ url_for('add_category') }}" method="POST">
+                <div class="form-group">
+                    <label>اسم المجموعة:</label>
+                    <input type="text" name="name" required placeholder="وجبات غربية، مشاوي...">
+                </div>
+                <button type="submit" class="save-btn">حفظ</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="editCatModal" class="admin-modal">
+        <div class="admin-modal-content">
+            <span class="modal-close" data-close="editCatModal">&times;</span>
+            <h2>تعديل المجموعة</h2>
+            <form id="editCatForm" method="POST">
+                <div class="form-group">
+                    <label>الاسم الجديد:</label>
+                    <input type="text" id="edit_cat_name" name="name" required>
+                </div>
+                <button type="submit" class="save-btn">تحديث</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="addItemModal" class="admin-modal">
+        <div class="admin-modal-content">
+            <span class="modal-close" data-close="addItemModal">&times;</span>
+            <h2>إضافة وجبة جديدة</h2>
+            <form action="{{ url_for('add_item') }}" method="POST">
+                <div class="form-group">
+                    <label>الاسم:</label>
+                    <input type="text" name="name" required placeholder="كباب لحم بلدي">
+                </div>
+                <div class="form-group">
+                    <label>الوصف:</label>
+                    <textarea name="description" placeholder="الوصف والمكونات"></textarea>
+                </div>
+                <div class="form-row-two">
+                    <div class="form-group">
+                        <label>السعر الأساسي (ل.س):</label>
+                        <input type="number" name="price" step="0.01" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>المجموعة:</label>
+                        <select name="category_id" required>
+                            <option value="">-- اختر --</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id }}">{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row-two">
+                    <div class="form-group">
+                        <label>وحدة البيع:</label>
+                        <select name="unit_type" required>
+                            <option value="sandwich">بالسندويش</option>
+                            <option value="meal">بالوجبة</option>
+                            <option value="weight">بالوزن (كيلو)</option>
+                            <option value="count">بالعدد</option>
+                        </select>
+                    </div>
+                    <div class="form-group check-group">
+                        <label class="toggle-switch">
+                            <input type="checkbox" name="is_available" checked value="1">
+                            <span class="slider"></span>
+                        </label>
+                        <span class="check-label">متوفر حالياً</span>
+                    </div>
+                </div>
+                <button type="submit" class="save-btn">حفظ المنتج</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="editItemModal" class="admin-modal">
+        <div class="admin-modal-content">
+            <span class="modal-close" data-close="editItemModal">&times;</span>
+            <h2>تعديل الوجبة</h2>
+            <form id="editItemForm" method="POST">
+                <div class="form-group">
+                    <label>الاسم:</label>
+                    <input type="text" id="edit_item_name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>الوصف:</label>
+                    <textarea id="edit_item_desc" name="description"></textarea>
+                </div>
+                <div class="form-row-two">
+                    <div class="form-group">
+                        <label>السعر (ل.س):</label>
+                        <input type="number" id="edit_item_price" name="price" step="0.01" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>المجموعة:</label>
+                        <select id="edit_item_cat" name="category_id" required>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id }}">{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row-two">
+                    <div class="form-group">
+                        <label>وحدة البيع:</label>
+                        <select id="edit_item_unit" name="unit_type" required>
+                            <option value="sandwich">بالسندويش</option>
+                            <option value="meal">بالوجبة</option>
+                            <option value="weight">بالوزن (كيلو)</option>
+                            <option value="count">بالعدد</option>
+                        </select>
+                    </div>
+                    <div class="form-group check-group">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="edit_item_available" name="is_available" value="1">
+                            <span class="slider"></span>
+                        </label>
+                        <span class="check-label">متوفر حالياً</span>
+                    </div>
+                </div>
+                <button type="submit" class="save-btn">تحديث</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>

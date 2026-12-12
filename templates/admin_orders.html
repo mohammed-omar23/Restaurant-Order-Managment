@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الطلبات الحية | مطعم الريان</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <div class="admin-wrapper">
+        <aside class="admin-sidebar">
+            <div class="admin-brand">
+                <i class="fa-solid fa-circle-user admin-logo-icon"></i>
+                <div class="brand-text">
+                    <h2>لوحة التحكم</h2>
+                    <span class="status-live"><span class="pulse-dot"></span> مباشر ومزامن</span>
+                </div>
+            </div>
+            <nav class="admin-nav">
+                <a href="{{ url_for('admin_orders') }}" class="admin-nav-link active">
+                    <i class="fa-solid fa-list-check"></i> الطلبات الحية
+                </a>
+                <a href="{{ url_for('admin_menu') }}" class="admin-nav-link">
+                    <i class="fa-solid fa-utensils"></i> قائمة الطعام والمجموعات
+                </a>
+                <a href="{{ url_for('admin_sales') }}" class="admin-nav-link">
+                    <i class="fa-solid fa-chart-line"></i> المبيعات والجرد اليومي
+                </a>
+                <div class="sidebar-divider"></div>
+                <a href="{{ url_for('logout') }}" class="admin-nav-link return-btn" style="border-color: #dc3545;">
+                    <i class="fa-solid fa-right-from-bracket" style="color: #dc3545;"></i> تسجيل الخروج
+                </a>
+                <a href="{{ url_for('index') }}" class="admin-nav-link return-btn">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i> عرض موقع الزبائن
+                </a>
+            </nav>
+        </aside>
+
+        <main class="admin-content-area">
+            <header class="admin-header">
+                <div class="header-main-info">
+                    <h1>مراقبة وإدارة الطلبات الواردة</h1>
+                    <div class="search-and-clear-actions" style="margin-top: 15px; display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                        <div class="search-box-wrapper" style="position: relative; flex-grow: 1; max-width: 300px;">
+                            <input type="text" id="orderSearchInput" placeholder="البحث برقم الطلب... (مثلاً: 105)" style="width: 100%; padding: 10px 35px 10px 10px; background-color: #1e1e1e; border: 1px solid #ffc107; border-radius: 4px; color: #fff; font-family: 'Cairo', sans-serif;">
+                            <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 13px; color: #ffc107;"></i>
+                        </div>
+                        <button class="delete-all-btn" id="deleteAllOrdersBtn" style="background-color: #dc3545; color: #fff; border: none; padding: 10px 15px; border-radius: 4px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-trash-can"></i> حذف كافة طلبات اللوحة
+                        </button>
+                    </div>
+                </div>
+                <div class="quick-status-summary">
+                    <div class="summary-box pending">
+                        <span class="lbl">في الانتظار</span>
+                        <span class="val" id="count-pending">0</span>
+                    </div>
+                    <div class="summary-box preparing">
+                        <span class="lbl">قيد التحضير</span>
+                        <span class="val" id="count-preparing">0</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="orders-container" id="ordersContainer">
+                {% if orders|length == 0 %}
+                    <div class="no-orders" id="noOrdersMsg">
+                        <i class="fa-regular fa-clock clock-icon"></i>
+                        <h3>لا توجد أي طلبات حالياً</h3>
+                        <p>بمجرد قيام أي زبون بإرسال طلب من الموقع، سيظهر هنا فوراً مرفقاً بصوت تنبيه.</p>
+                    </div>
+                {% endif %}
+                
+                {% for order in orders %}
+                    <div class="order-card status-{{ order['status'] }}" id="order-card-{{ order['id'] }}" data-id="{{ order['id'] }}" data-number="{{ order['order_number'] }}" data-status="{{ order['status'] }}">
+                        <div class="order-card-header">
+                            <div class="order-num-time">
+                                <span class="order-badge">طلب #{{ order['order_number'] }}</span>
+                                <span class="order-time"><i class="fa-regular fa-clock"></i> {{ order['created_at'] }}</span>
+                            </div>
+                            <div class="order-status-badge-wrapper" style="display: flex; gap: 8px; align-items: center;">
+                                <div class="order-status-badge">
+                                    {% if order['status'] == 'pending' %}
+                                        <span class="badge yellow">قيد الانتظار</span>
+                                    {% elif order['status'] == 'preparing' %}
+                                        <span class="badge blue">قيد التحضير</span>
+                                    {% elif order['status'] == 'completed' %}
+                                        <span class="badge green">جاهز للتسليم</span>
+                                    {% else %}
+                                        <span class="badge red">ملغي</span>
+                                    {% endif %}
+                                </div>
+                                <button class="delete-single-order-btn" data-id="{{ order['id'] }}" title="حذف الطلب نهائياً من اللوحة" style="background: none; border: none; color: #dc3545; cursor: pointer; font-size: 14px; padding: 5px;">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="order-card-body">
+                            <ul class="order-items-list">
+                                {% for item in order['items'] %}
+                                    <li>
+                                        <span class="item-name">{{ item['name'] }}</span>
+                                        <span class="item-qty-price">
+                                            <span class="qty">
+                                                {{ item['quantity'] }} 
+                                                {% if item['unit_type'] == 'sandwich' %}سندويش
+                                                {% elif item['unit_type'] == 'meal' %}وجبة
+                                                {% elif item['unit_type'] == 'count' %}عدد
+                                                {% else %}كيلو
+                                                {% endif %}
+                                            </span>
+                                            <span class="price">{{ "%.2f"|format(item['total']) }} ل.س</span>
+                                        </span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                            
+                            {% if order['notes'] %}
+                                <div class="order-card-notes">
+                                    <span class="notes-lbl"><i class="fa-regular fa-comment-dots"></i> ملاحظات الزبون:</span>
+                                    <p class="notes-txt">{{ order['notes'] }}</p>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="order-card-footer">
+                            <div class="order-total-price">
+                                <span class="total-lbl">المجموع:</span>
+                                <span class="total-val">{{ "%.2f"|format(order['total_price']) }} ل.س</span>
+                            </div>
+                            <div class="order-actions-buttons">
+                                <button class="action-btn print print-order-btn" data-id="{{ order['id'] }}">
+                                    <i class="fa-solid fa-print"></i> طباعة الفاتورة
+                                </button>
+                                
+                                <div class="status-change-btns">
+                                    {% if order['status'] == 'pending' %}
+                                        <button class="status-btn preparing-btn change-status-btn" data-id="{{ order['id'] }}" data-status="preparing">
+                                            <i class="fa-solid fa-fire-burner"></i> تحضير
+                                        </button>
+                                        <button class="status-btn cancel-btn change-status-btn" data-id="{{ order['id'] }}" data-status="cancelled">
+                                            <i class="fa-solid fa-xmark"></i> إلغاء
+                                        </button>
+                                    {% elif order['status'] == 'preparing' %}
+                                        <button class="status-btn complete-btn change-status-btn" data-id="{{ order['id'] }}" data-status="completed">
+                                            <i class="fa-solid fa-check"></i> جاهز
+                                        </button>
+                                        <button class="status-btn cancel-btn change-status-btn" data-id="{{ order['id'] }}" data-status="cancelled">
+                                            <i class="fa-solid fa-xmark"></i> إلغاء
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Hidden iFrame for printing -->
+    <iframe id="printFrame" style="display:none;"></iframe>
+
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>

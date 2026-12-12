@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>طباعة تقرير جرد مبيعات {{ period_label }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+<body>
+    <div class="header text-center">
+        <h1 class="title">مطعم الريان</h1>
+        <p class="subtitle">تقرير وتدقيق مبيعات جرد: <span class="bold">{{ period_label }}</span></p>
+        <p class="subtitle">تاريخ طباعة الجرد: {{ current_time }}</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="summary">
+        <p><span class="bold">عدد الطلبات المنجزة:</span> {{ orders_count }} طلب</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th>العنصر المبيع</th>
+                <th style="text-align: center; width: 20%;">الكمية</th>
+                <th style="width: 25%;" class="text-left">الإجمالي</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sale in sales_list %}
+            <tr>
+                <td>
+                    <span class="bold">{{ sale['name'] }}</span><br>
+                    <span style="font-size: 9px; color: #555;">
+                        {% if sale['unit_type'] == 'weight' %}وزن ({{ sale['portion'] }} كيلو)
+                        {% elif sale['unit_type'] == 'sandwich' %}سندويش
+                        {% elif sale['unit_type'] == 'meal' %}وجبة
+                        {% else %}عدد
+                        {% endif %}
+                        &times; {{ "%.2f"|format(sale['single_price']) }}
+                    </span>
+                </td>
+                <td style="text-align: center; vertical-align: middle;">
+                    {{ sale['times_sold'] }}
+                </td>
+                <td class="text-left" style="vertical-align: middle;">
+                    {{ "%.2f"|format(sale['total_price']) }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="divider"></div>
+
+    <div class="total-box text-center">
+        <span class="bold" style="font-size: 13px;">إجمالي المبيعات المالي:</span><br>
+        <span class="bold" style="font-size: 16px;">{{ "%.2f"|format(total_sales) }} ل.س</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <p class="text-center subtitle" style="font-size: 9px;">تم تدقيق وطباعة الجرد المالي بنجاح.</p>
+
+    <script src="{{ url_for('static', filename='js/print.js') }}"></script>
+</body>
+</html>

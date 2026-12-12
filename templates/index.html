@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-section">
+    <h1>أهلاً بك في <span class="accent">مطعم الريان</span></h1>
+    <p>تذوق أشهى المأكولات والمشويات الشرقية المحضرة طازجة يومياً من أجود المكونات!</p>
+</section>
+
+<!-- المجموعات مجمعة ومحاذاتها بالمنتصف تماماً ومريحة جداً للعين -->
+<div class="category-tabs-container">
+    <div class="category-tabs">
+        <button class="tab-btn active" id="tab-all">الكل</button>
+        {% for cat_id, cat in menu.items() %}
+            {% if cat['items']|length > 0 %}
+                <button class="tab-btn" data-category-id="cat-{{ cat_id }}">{{ cat.name }}</button>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+
+<!-- صندوق عرض الأطعمة والسلة ببوردر مستقل وجميل (ببوردر لحال) يفصله كلياً عن الخلفية -->
+<div class="menu-layout">
+    <!-- Menu Grid -->
+    <div class="menu-items-grid">
+        {% for cat_id, cat in menu.items() %}
+            {% if cat['items']|length > 0 %}
+                {% for item in cat['items'] %}
+                    <!-- كارد الوجبة (باكيت العنصر) رجع بشكله الواسع والقديم تماماً دون الصور لتصميم سريع وخفيف -->
+                    <div class="food-card cat-{{ cat_id }}" data-category="cat-{{ cat_id }}">
+                        <div class="food-card-body">
+                            <div class="food-card-header">
+                                <h3 class="food-title">{{ item.name }}</h3>
+                                <span class="food-price">{{ "%.2f"|format(item.price) }} ل.س</span>
+                            </div>
+                            <p class="food-desc">{{ item.description or 'لا يوجد وصف متاح لهذا المنتج حالياً.' }}</p>
+                            
+                            <div class="food-unit-info">
+                                <span class="unit-tag">
+                                    {% if item.unit_type == 'sandwich' %}
+                                        <i class="fa-solid fa-bread-slice"></i> بالسندويش
+                                    {% elif item.unit_type == 'meal' %}
+                                        <i class="fa-solid fa-bowl-food"></i> بالوجبة
+                                    {% elif item.unit_type == 'count' %}
+                                        <i class="fa-solid fa-cubes"></i> بالعدد
+                                    {% else %}
+                                        <i class="fa-solid fa-weight-hanging"></i> بالوزن (كيلو)
+                                    {% endif %}
+                                </span>
+                                
+                                {% if item.is_available == 1 %}
+                                    <span class="status-badge available"><i class="fa-solid fa-check-circle"></i> متوفر</span>
+                                {% else %}
+                                    <span class="status-badge unavailable"><i class="fa-solid fa-times-circle"></i> غير متوفر</span>
+                                {% endif %}
+                            </div>
+
+                            {% if item.is_available == 1 %}
+                                <div class="order-controls">
+                                    <div class="quantity-selector">
+                                        <label for="qty-{{ item.id }}">الكمية المطلوبة:</label>
+                                        {% if item.unit_type == 'weight' %}
+                                            <select id="qty-{{ item.id }}" class="qty-select">
+                                                <option value="0.25">ربع كيلو (0.25)</option>
+                                                <option value="0.5">نصف كيلو (0.5)</option>
+                                                <option value="0.75">ثلاثة أرباع كيلو (0.75)</option>
+                                                <option value="1.0" selected>1 كيلو</option>
+                                                <option value="1.5">1.5 كيلو</option>
+                                                <option value="2.0">2 كيلو</option>
+                                                <option value="3.0">3 كيلو</option>
+                                                <option value="4.0">4 كيلو</option>
+                                                <option value="5.0">5 كيلو</option>
+                                            </select>
+                                        {% else %}
+                                            <input type="number" id="qty-{{ item.id }}" value="1" min="1" max="50" step="1" class="qty-input">
+                                        {% endif %}
+                                    </div>
+                                    <button class="add-to-cart-btn" data-id="{{ item.id }}" data-name="{{ item.name }}" data-price="{{ item.price }}" data-unit-type="{{ item.unit_type }}">
+                                        <i class="fa-solid fa-cart-plus"></i> إضافة للسلة
+                                    </button>
+                                </div>
+                            {% else %}
+                                <div class="order-controls disabled">
+                                    <button class="add-to-cart-btn disabled" disabled>
+                                        <i class="fa-solid fa-ban"></i> غير متوفر حالياً
+                                    </button>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <!-- Shopping Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3><i class="fa-solid fa-shopping-basket yellow-text"></i> سلة طلباتك</h3>
+            <span class="items-count" id="cartCount">0 عناصر</span>
+        </div>
+        <div class="cart-items-container" id="cartItems">
+            <p class="empty-cart-text"><i class="fa-solid fa-basket-shopping empty-icon"></i> السلة فارغة تماماً. اختر من وجباتنا اللذيذة بالأعلى!</p>
+        </div>
+        <div class="cart-footer">
+            <div class="total-row">
+                <span>المجموع الكلي:</span>
+                <span class="total-price" id="cartTotal">0.00 ل.س</span>
+            </div>
+            
+            <div class="order-notes-section">
+                <label for="orderNotes"><i class="fa-regular fa-comment-dots"></i> ملاحظات خاصة للطلب:</label>
+                <textarea id="orderNotes" placeholder="مثال: بدون بصل، زيادة ثوم، اللحم مستوي جيداً..."></textarea>
+            </div>
+
+            <button class="checkout-btn" id="checkoutBtn" disabled>
+                <i class="fa-solid fa-paper-plane"></i> إرسال الطلب للمطبخ
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Order Status Success Modal -->
+<div id="successModal" class="modal">
+    <div class="modal-content">
+        <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
+        <h2>تم إرسال طلبك بنجاح!</h2>
+        <p>يرجى التوجه إلى الكاشير لاستلام بون التحضير وتأكيد طلبك.</p>
+        <div class="order-ticket-info">
+            <div class="ticket-row">
+                <span>رقم الطلب المميز:</span>
+                <span class="ticket-val" id="modalOrderNumber">#000</span>
+            </div>
+            <div class="ticket-row">
+                <span>المجموع المطلوب:</span>
+                <span class="ticket-val" id="modalOrderTotal">0.00 ل.س</span>
+            </div>
+        </div>
+        <button class="modal-close-btn" id="closeModalBtn">حسناً، فهمت</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}مطعم الريان للوجبات الشهية{% endblock %}</title>
+    <!-- Google Fonts: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CSS Link -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <header class="main-header">
+        <div class="container header-container">
+            <div class="logo">
+                <i class="fa-solid fa-utensils logo-icon"></i>
+                <span class="logo-text">مطعم <span class="accent">الريان</span></span>
+            </div>
+            <nav class="nav-links">
+                <a href="{{ url_for('index') }}" class="nav-link"><i class="fa-solid fa-pizza-slice"></i> قائمة الطعام</a>
+                <a href="{{ url_for('index') }}#contact-us" class="nav-link"><i class="fa-solid fa-phone"></i> تواصل معنا</a>
+                
+                {% if session.get('logged_in') %}
+                    <a href="{{ url_for('admin_orders') }}" class="nav-link admin-btn"><i class="fa-solid fa-gauge"></i> اللوحة</a>
+                    <a href="{{ url_for('logout') }}" class="nav-link logout-btn"><i class="fa-solid fa-right-from-bracket"></i> خروج</a>
+                {% else %}
+                    <a href="{{ url_for('admin_orders') }}" class="nav-link admin-btn"><i class="fa-solid fa-lock"></i> لوحة الإدارة</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="main-footer" id="contact-us">
+        <div class="container footer-grid">
+            <div class="footer-info">
+                <h3>مطعم <span class="accent">الريان</span></h3>
+                <p>نحن فخورون بتقديم ألذ الوجبات الشرقية والغربية المحضرة طازجة من أجود المكونات وبأيدي أمهر الطهاة.</p>
+                <!-- تفعيل وتنشيط أزرار قنوات التواصل الاجتماعي بنجاح لتعمل فوراً في صفحات مستقلة -->
+                <div class="social-icons">
+                    <a href="https://www.facebook.com/share/1FHC2ecM8Y/?mibextid=wwXIfr" target="_blank" title="صفحتنا على فيسبوك"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="https://www.instagram.com/m.__.7.1?stkn=MWg3YXZ5bTd3NDY2bQ%3D%3D&utm_source=qr" target="_blank" title="حسابنا على إنستغرام"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://wa.me/963991099844" target="_blank" title="تواصل مباشر عبر واتساب"><i class="fa-brands fa-whatsapp"></i></a>
+                </div>
+            </div>
+            <div class="footer-contact">
+                <h3>تواصل معنا</h3>
+                <ul>
+                    <li><i class="fa-solid fa-location-dot yellow-text"></i>    الطبقة,الشارع العريض عبارة الريان</li>
+                    <li><i class="fa-solid fa-phone yellow-text"></i> هاتف: لا يوجد حاليا</li>
+                    <li><i class="fa-solid fa-mobile-screen yellow-text"></i> موبايل: 0991099844</li>
+                </ul>
+            </div>
+            <div class="footer-hours">
+                <h3>ساعات العمل</h3>
+                <p>كل يوم: من الساعة 12:00 ظهراً وحتى الساعة 1:30 بعد منتصف الليل.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>جميع الحقوق محفوظة &copy; 2026 | تصميم وتنسيق مطعم الريان</p>
+        </div>
+    </footer>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>طباعة طلب #{{ order['order_number'] }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+<body>
+    <div class="receipt-part">
+        <div class="header text-center">
+            <h1 class="title">مطعم الريان</h1>
+            <p class="subtitle">وصل تحضير المطبخ الداخلي</p>
+            <p class="subtitle">التاريخ والوقت: {{ order['created_at'] }}</p>
+        </div>
+
+        <div class="divider"></div>
+
+        <table class="info-table">
+            <tr>
+                <td class="bold">رقم الطلب: #{{ order['order_number'] }}</td>
+                <td class="text-left">نوع الاستلام: صالة سفري</td>
+            </tr>
+        </table>
+
+        <div class="divider"></div>
+
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th>العنصر</th>
+                    <th style="width: 25%; text-align: center;">الكمية</th>
+                    <th style="width: 25%;" class="text-left">السعر</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order['items'] %}
+                <tr>
+                    <td><span class="bold">{{ item['name'] }}</span></td>
+                    <td style="text-align: center;">
+                        {{ item['quantity'] }}
+                        {% if item['unit_type'] == 'sandwich' %}سندويش
+                        {% elif item['unit_type'] == 'meal' %}وجبة
+                        {% elif item['unit_type'] == 'count' %}عدد
+                        {% else %}كيلو
+                        {% endif %}
+                    </td>
+                    <td class="text-left">{{ "%.2f"|format(item['total']) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="divider"></div>
+
+        {% if order['notes'] %}
+        <div class="notes-box">
+            <span class="bold">⚠️ ملاحظة المطبخ:</span><br>
+            <span class="bold" style="font-size: 13px; display: block; margin-top: 3px;">{{ order['notes'] }}</span>
+        </div>
+        <div class="divider"></div>
+        {% endif %}
+
+        <div class="total-section text-left">
+            <span class="bold">المجموع الإجمالي للطلب: {{ "%.2f"|format(order['total_price']) }} ل.س</span>
+        </div>
+    </div>
+
+    <div class="tear-line">
+        <span>قطع جزئي للكاشير</span>
+    </div>
+
+    <div class="customer-slip text-center">
+        <h1 class="title">مطعم الريان</h1>
+        <p class="subtitle">بون تسليم الزبون السريع</p>
+        <div class="divider"></div>
+        
+        <p style="font-size: 13px;">رقم طلبك للمناداة والتجهيز:</p>
+        <div class="large-order-num">#{{ order['order_number'] }}</div>
+        
+        <p class="total-section bold">إجمالي الفاتورة: {{ "%.2f"|format(order['total_price']) }} ل.س</p>
+        <div class="divider"></div>
+        <p class="subtitle" style="font-size: 10px;">أهلاً وسهلاً بكم في مطعمنا! صحة وهنا مقدماً.</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/print.js') }}"></script>
+</body>
+</html>
