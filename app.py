@@ -7,11 +7,10 @@ from flask import Flask, render_template, request, jsonify, redirect, url_for, f
 app = Flask(__name__)
 
 # مفتاح تشفير آمن لضمان حماية جلسات العمل والمستخدمين
-app.secret_key = os.environ.get('SECRET_KEY', 'secure_rayan_restaurant_key_9988776655')
-
+app.secret_key = os.environ.get('SECRET_KEY', 'change-this-secret-key-in-production')
 # بيانات الدخول للوحة التحكم
-ADMIN_USERNAME = 'Muslim715'
-ADMIN_PASSWORD = 'Muslim.alomar715669!'
+ADMIN_USERNAME = 'admin'
+ADMIN_PASSWORD = 'admin123'
 
 DATABASE = 'restaurant.db'
 
